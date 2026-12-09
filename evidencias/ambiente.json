@@ -1,0 +1,14 @@
+{
+  "inicio": "2026-12-09T09:43:51-03:00",
+  "sistema": "macOS-26.7.3-arm64-arm-64bit",
+  "cpus_logicas": 8,
+  "python": "3.12.14",
+  "flask": "3.1.2",
+  "sqlite": "3.54.1",
+  "waitress": "3.0.2",
+  "threads_waitress": 8,
+  "k6": "k6 v2.4.0 (commit/dd9395906d, go1.26.11, darwin/arm64)",
+  "transporte": "HTTP local na mesma máquina",
+  "endpoint": "GET /appointments",
+  "registros": 100
+}

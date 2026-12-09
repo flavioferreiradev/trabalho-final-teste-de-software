@@ -1,0 +1,54 @@
+$ python -m scripts.demonstracao
+AgendaFácil disponível em http://127.0.0.1:55461
+
+GET /services
+HTTP 200
+[
+  {
+    "descricao": "Corte e finalização",
+    "duracao_min": 30,
+    "id": 1,
+    "nome": "Corte de cabelo",
+    "preco_centavos": 5000
+  },
+  {
+    "descricao": "Sessão individual",
+    "duracao_min": 60,
+    "id": 2,
+    "nome": "Massagem relaxante",
+    "preco_centavos": 12000
+  }
+]
+
+POST /appointments
+{"cliente_nome": "Cliente de exemplo", "cliente_contato": "cliente@example.com", "servico_id": 2, "inicio": "2026-12-10T15:00:00+00:00"}
+HTTP 201
+{
+  "cliente_contato": "cliente@example.com",
+  "cliente_nome": "Cliente de exemplo",
+  "fim": "2026-12-10T16:00:00.000000+00:00",
+  "id": 1,
+  "inicio": "2026-12-10T15:00:00.000000+00:00",
+  "servico_id": 2
+}
+
+POST /appointments
+{"cliente_nome": "Cliente de exemplo", "cliente_contato": "cliente@example.com", "servico_id": 2, "inicio": "2026-12-10T15:30:00+00:00"}
+HTTP 409
+{
+  "codigo": "HORARIO_OCUPADO",
+  "mensagem": "Horário indisponível."
+}
+
+GET /appointments
+HTTP 200
+[
+  {
+    "cliente_contato": "cliente@example.com",
+    "cliente_nome": "Cliente de exemplo",
+    "fim": "2026-12-10T16:00:00.000000+00:00",
+    "id": 1,
+    "inicio": "2026-12-10T15:00:00.000000+00:00",
+    "servico_id": 2
+  }
+]

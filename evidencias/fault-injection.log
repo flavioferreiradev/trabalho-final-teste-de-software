@@ -1,0 +1,16 @@
+$ python -m unittest -v tests.test_fault_injection
+test_falha_apos_insercao_antes_do_commit (tests.test_fault_injection.TesteInjecaoDeFalhas.test_falha_apos_insercao_antes_do_commit) ...   Falha observada no servidor: sqlite3.IntegrityError: falha simulada apos a insercao
+  HTTP 503 | PERSISTENCIA_INDISPONIVEL
+  Banco após a falha: 1 registro original preservado.
+  Nova tentativa após retirar a falha: HTTP 201 | 2 registros.
+ok
+test_falha_na_consulta_de_disponibilidade (tests.test_fault_injection.TesteInjecaoDeFalhas.test_falha_na_consulta_de_disponibilidade) ...   Falha observada no servidor: sqlite3.OperationalError: falha simulada na consulta de disponibilidade
+  HTTP 503 | PERSISTENCIA_INDISPONIVEL
+  Banco após a falha: 1 registro original preservado.
+  Nova tentativa após retirar a falha: HTTP 201 | 2 registros.
+ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.066s
+
+OK
