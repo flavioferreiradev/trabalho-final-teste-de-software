@@ -1,0 +1,9 @@
+$ python -m unittest -v tests.test_concorrencia
+test_cancelamentos_simultaneos_do_mesmo_agendamento (tests.test_concorrencia.TesteConcorrencia.test_cancelamentos_simultaneos_do_mesmo_agendamento) ... ok
+test_horarios_parcialmente_sobrepostos_aceitam_apenas_uma_reserva (tests.test_concorrencia.TesteConcorrencia.test_horarios_parcialmente_sobrepostos_aceitam_apenas_uma_reserva) ... ok
+test_mesmo_horario_aceita_apenas_uma_reserva (tests.test_concorrencia.TesteConcorrencia.test_mesmo_horario_aceita_apenas_uma_reserva) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.372s
+
+OK

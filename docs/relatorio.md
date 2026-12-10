@@ -1,32 +1,49 @@
 # Relatório de testes do AgendaFácil
 
-Execuções realizadas em 9 de dezembro de 2026. O escopo cobre o catálogo de serviços (RF01), a criação de agendamentos (RF02), a consulta de agendamentos (RF03) e a validação de disponibilidade (RF05).
+Execuções realizadas em 9 de dezembro de 2026. O escopo cobre os cinco requisitos funcionais: catálogo de serviços (RF01), criação (RF02), consulta (RF03), cancelamento (RF04) e disponibilidade de horários (RF05).
 
 ## BDD
 
 O Behave executou os passos em português contra os endpoints Flask, com SQLite em disco. Cada cenário recebeu um banco temporário e o mesmo horário de referência para permitir a repetição em outras datas.
 
-| Cenário | Comportamento verificado | Resultado |
-| --- | --- | --- |
-| Confirmar e persistir um horário disponível | O catálogo contém o serviço, a API retorna `201` e a mesma reserva aparece na consulta. | Passou |
-| Rejeitar uma data passada | A API retorna `400` com `DATA_PASSADA` e o banco fica vazio. | Passou |
-| Impedir uma sobreposição entre serviços | Uma reserva de 60 minutos impede outra que começaria 45 minutos depois. A API retorna `409` com `HORARIO_OCUPADO` e mantém a primeira reserva. | Passou |
-| Aceitar a fronteira entre reservas | Uma reserva pode começar no minuto em que a anterior termina. A API retorna `201` e a consulta mostra as duas reservas. | Passou |
+| Cenário | Comportamento verificado | Tipo | Resultado |
+| --- | --- | --- | --- |
+| Confirmar e persistir um horário disponível | O catálogo contém o serviço, a API retorna `201` e a mesma reserva aparece na consulta. | Sucesso | Passou |
+| Rejeitar uma data passada | A API retorna `400` com `DATA_PASSADA` e o banco fica vazio. | Falha (RN03) | Passou |
+| Impedir uma sobreposição entre serviços | Uma reserva de 60 minutos impede outra que começaria 45 minutos depois. A API retorna `409` com `HORARIO_OCUPADO`. | Regra de negócio (RN04) | Passou |
+| Aceitar a fronteira entre reservas | Uma reserva pode começar no minuto em que a anterior termina. | Regra de negócio (RN04) | Passou |
+| Cancelar um agendamento ativo | `PATCH .../cancel` retorna `200` e o agendamento passa a `cancelado`. | Sucesso (RF04) | Passou |
+| Rejeitar o cancelamento de um agendamento já cancelado | A API retorna `409` com `AGENDAMENTO_JA_CANCELADO`. | Falha (RN05) | Passou |
+| Liberar o horário depois do cancelamento | Um horário ocupado por reserva cancelada aceita nova reserva (`201`). | Regra de negócio (RN06) | Passou |
+| Remover da lista o horário reservado | A consulta de disponibilidade não lista o horário reservado e lista os demais. | Sucesso (RF05) | Passou |
+| Devolver à lista o horário de um agendamento cancelado | Após o cancelamento, o horário volta a aparecer como livre. | Regra de negócio (RN06) | Passou |
+| Rejeitar uma janela inválida | Uma janela com `ate` anterior a `de` retorna `400` com `DATA_INVALIDA`. | Falha | Passou |
 
-Quatro cenários e 16 passos passaram. Veja os [cenários em Gherkin](../features/agendamento.feature), o [código dos passos](../features/steps/agendamento.py) e a [saída do Behave](../evidencias/bdd.log).
+Dez cenários e 40 passos passaram. Veja os cenários em [agendamento.feature](../features/agendamento.feature), [cancelamento.feature](../features/cancelamento.feature) e [disponibilidade.feature](../features/disponibilidade.feature), o [código dos passos](../features/steps/) e a [saída do Behave](../evidencias/bdd.log). Casos de borda (ids fora do intervalo do SQLite, migração de um banco anterior, parâmetros inválidos, janela de 7 dias) estão em `tests/test_api_agendamentos.py` e `tests/test_api_disponibilidade.py`.
 
 ## Injeção de falhas
 
-Os dois testes exercitam a criação de agendamentos. Cada teste começa com uma reserva anterior e envia uma segunda solicitação válida para um horário livre. A resposta esperada é `503` com `PERSISTENCIA_INDISPONIVEL`, seguida de uma consulta com a reserva original intacta. Depois de remover a falha, a mesma solicitação deve retornar `201` e aparecer na consulta.
+Os cinco testes começam com uma reserva anterior e verificam três coisas: a resposta da API, a consistência dos dados depois da falha e a recuperação depois de removê-la.
 
-| Cenário | Ponto de injeção e mecanismo | Resultado observado |
-| --- | --- | --- |
-| Falha na consulta de disponibilidade | Substituição temporária da função de consulta com `unittest.mock` para lançar `sqlite3.OperationalError`. | A API retornou `503`. A exceção apareceu no log do servidor e a consulta retornou apenas a reserva original. Após remover o mock, a tentativa retornou `201`. |
-| Falha depois da inserção e antes do commit | Trigger de teste SQLite do tipo `AFTER INSERT` com `RAISE(FAIL)`. A inserção é tentada dentro da transação, que precisa desfazer a escrita ao receber o erro. | A API retornou `503`. O rollback preservou a reserva anterior e o horário ficou disponível. Após remover o trigger, a tentativa retornou `201`. |
+| # | Funcionalidade | Ponto de injeção e mecanismo | Resposta esperada | Resultado observado |
+| --- | --- | --- | --- | --- |
+| 1 | RF02/RF05 · Reservar | `unittest.mock` faz a verificação de conflito lançar `sqlite3.OperationalError`. | `503` `PERSISTENCIA_INDISPONIVEL`, nada gravado. | `503`, reserva original preservada; após remover o mock, `201`. |
+| 2 | RF02 · Reservar | Trigger `AFTER INSERT` com `RAISE(FAIL)`: erro de constraint depois da inserção. | `500` `ERRO_INTERNO` (repetir não resolve), rollback completo. | `500`, a inserção foi desfeita e o horário ficou livre; após remover o trigger, `201`. |
+| 3 | RF04 · Cancelar | Trigger `BEFORE UPDATE OF status` com `RAISE(FAIL)`: falha ao atualizar o status. | `500`, agendamento ainda `ativo`, horário ainda ocupado. | `500`, nova reserva no mesmo horário retornou `409`; removida a falha, o cancelamento deu `200` e o horário foi liberado. |
+| 4 | RF02 · Reservar | Contenção real: outra conexão mantém `BEGIN IMMEDIATE` e a API usa espera curta. | `503` com `Retry-After: 1`, nada gravado. | `503` com `Retry-After: 1`; liberado o bloqueio, `201`. |
+| 5 | RF05 · Disponibilidade | `unittest.mock` faz o acesso ao banco lançar `sqlite3.OperationalError`. | `503`, nenhuma escrita. | `503`; sem a falha, a consulta devolveu os 7 horários livres esperados. |
 
-Os dois testes passaram. O segundo verifica se há gravação parcial quando o erro acontece depois da inserção. A resposta ao cliente é genérica, e o log do servidor registra separadamente a causa. Veja o [código dos testes](../tests/test_fault_injection.py) e o [log das falhas](../evidencias/fault-injection.log).
+Os cinco testes passaram. A resposta ao cliente é genérica e o log do servidor registra a causa. Veja o [código dos testes](../tests/test_fault_injection.py) e o [log das falhas](../evidencias/fault-injection.log).
 
-Para ampliar a cobertura, testaríamos uma contenção real do bloqueio de escrita do SQLite. Também adicionaríamos uma métrica de falhas de persistência por operação para identificar recorrência e avaliar o tempo de recuperação.
+### Análise e melhorias
+
+- **Falhas 1, 4 e 5 (transitórias).** A API devolve `503` e, no caso de bloqueio, `Retry-After`. Nenhum dado foi gravado. Melhoria: tentar de novo no servidor com espera crescente e limitada antes de devolver `503`, e reduzir o `timeout` de 5 s do `conectar`, que hoje faz o cliente esperar até 5 s antes do erro.
+- **Falhas 2 e 3 (erros de constraint durante a escrita).** O rollback preservou a consistência e a resposta é `500`, não `503`, porque repetir a mesma requisição não resolve. Melhoria: chave de idempotência no `POST`, para que o cliente possa repetir com segurança quando não souber se a reserva foi gravada, e identificador de correlação no log e na resposta.
+- **Limitações.** Os testes usam SQLite local em um único processo. Falhas de rede, de disco cheio e de queda do processo no meio da transação não são cobertas.
+
+### Concorrência
+
+`tests/test_concorrencia.py` dispara requisições simultâneas contra um banco em arquivo: 20 reservas no mesmo horário resultam em um `201` e 19 `409`; 12 reservas parcialmente sobrepostas resultam em um `201` e nenhuma sobreposição no banco; 10 cancelamentos do mesmo agendamento resultam em um `200` e 9 `409`. Para confirmar que o teste detecta o defeito, removemos `BEGIN IMMEDIATE` de uma cópia do código: o teste falhou nas 5 execuções. Veja o [log](../evidencias/concorrencia.log).
 
 ## Desempenho
 

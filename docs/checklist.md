@@ -5,19 +5,19 @@ Conferência dos requisitos do trabalho final de Teste de Software.
 ## Aplicação
 
 - [x] API REST AgendaFácil com persistência em SQLite. [Código](../agendafacil/)
-- [x] Quatro requisitos escolhidos e regras de negócio documentados. [RF01, RF02, RF03 e RF05](../README.md#escopo-e-regras-de-negócio)
-- [x] Demonstração do catálogo, da criação, da consulta e do bloqueio de uma sobreposição. [Saída das requisições HTTP reais](../evidencias/api.log)
+- [x] Cinco requisitos funcionais (RF01 a RF05) e sete regras de negócio (RN01 a RN07) implementados e documentados. [Escopo](../README.md#escopo-e-regras-de-negócio)
+- [x] Demonstração do catálogo, da criação, do bloqueio de sobreposição, da disponibilidade, do cancelamento e da consulta. [Saída das requisições HTTP reais](../evidencias/api.log)
 
 ## Desafio 1 — BDD
 
-- [x] Pelo menos três cenários em Dado, Quando, Então, incluindo sucesso, falha e regra de negócio. Foram entregues quatro. [Cenários](../features/agendamento.feature)
-- [x] Código de automação e evidência de execução. Quatro cenários e 16 passos passaram. [Código dos passos](../features/steps/agendamento.py) · [Log](../evidencias/bdd.log)
+- [x] Pelo menos três cenários em Dado, Quando, Então, incluindo sucesso, falha e regra de negócio. Foram entregues dez. [Cenários](../features/agendamento.feature)
+- [x] Código de automação e evidência de execução. Dez cenários e 40 passos passaram. [Código dos passos](../features/steps/agendamento.py) · [Log](../evidencias/bdd.log)
 
 ## Desafio 2 — Injeção de falhas
 
-- [x] Dois cenários automatizados com falhas distintas. Uma falha acontece ao consultar a disponibilidade e a outra depois da inserção, antes do commit. [Código](../tests/test_fault_injection.py)
+- [x] Cinco cenários automatizados com falhas distintas: consulta de conflito, erro após a inserção, atualização do status no cancelamento, contenção real do bloqueio de escrita e acesso ao banco na disponibilidade. [Código](../tests/test_fault_injection.py)
 - [x] Pontos de injeção, falhas, resultados esperados e observados, consistência do banco e propostas de melhoria. [Relatório](relatorio.md#injeção-de-falhas)
-- [x] Evidência da resposta `503`, preservação dos dados e recuperação após remover a falha. Ambos os testes passaram. [Log](../evidencias/fault-injection.log)
+- [x] Evidência das respostas `503` e `500`, preservação dos dados e recuperação após remover a falha. Os cinco testes passaram. Teste de concorrência: [log](../evidencias/concorrencia.log). [Log](../evidencias/fault-injection.log)
 
 ## Desafio 3 — Desempenho
 
@@ -29,4 +29,3 @@ Conferência dos requisitos do trabalho final de Teste de Software.
 ## Entregáveis finais
 
 - [x] Repositório Git com código, documentação, testes, scripts, resultados, evidências e instruções para reproduzir. [README](../README.md)
-- [x] Vídeo com apresentação do sistema, demonstração das requisições e dos três desafios, comparação dos resultados e conclusão. A edição usa trechos das saídas reais com narração em português. [Vídeo demonstrativo](../video/AgendaFacil-demonstracao.mp4)
