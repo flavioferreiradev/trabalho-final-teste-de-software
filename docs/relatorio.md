@@ -1,6 +1,6 @@
 # Relatório de testes do AgendaFácil
 
-Execuções realizadas em 9 de dezembro de 2026. O escopo cobre os cinco requisitos funcionais: catálogo de serviços (RF01), criação (RF02), consulta (RF03), cancelamento (RF04) e disponibilidade de horários (RF05).
+Execuções realizadas em 9 e 10 de dezembro de 2026. O escopo cobre os cinco requisitos funcionais: catálogo de serviços (RF01), criação (RF02), consulta (RF03), cancelamento (RF04) e disponibilidade de horários (RF05).
 
 ## BDD
 
@@ -52,19 +52,19 @@ O k6 v2.4.0 executou dois experimentos sequenciais de 60 segundos com usuários 
 | Métrica | A · 10 usuários | B · 30 usuários |
 | --- | ---: | ---: |
 | Duração configurada | 60 s | 60 s |
-| Duração medida, incluindo o encerramento | 60,008 s | 60,058 s |
-| Tempo médio de resposta | 23,38 ms | 75,42 ms |
-| Tempo de resposta p95 | 32,60 ms | 95,48 ms |
-| Requisições por segundo | 427,17 | 397,43 |
-| Requisições | 25.634 | 23.869 |
+| Duração medida, incluindo o encerramento | 60,011 s | 60,072 s |
+| Tempo médio de resposta | 26,75 ms | 85,08 ms |
+| Tempo de resposta p95 | 47,19 ms | 131,64 ms |
+| Requisições por segundo | 372,92 | 352,13 |
+| Requisições | 22.379 | 21.153 |
 | Taxa de erros | 0,00% | 0,00% |
 
 ### Interpretação
 
-- **Latência.** Com 30 usuários, a média aumentou 52,05 ms e o p95 aumentou 62,88 ms. O p95 ficou 2,93 vezes maior.
-- **Vazão.** A vazão caiu 6,96% mesmo com mais usuários tentando acessar o endpoint. Nesta medição, a fila de solicitações e a disputa por recursos são hipóteses para investigar. Seria preciso medir o processamento de cada etapa para identificar o gargalo.
-- **Erros.** O k6 registrou zero erros nas 49.503 requisições dos dois experimentos.
-- **Limites da medição.** Houve uma rodada por nível de carga em uma única máquina, compartilhada pelo servidor e pelo gerador de carga. Os resultados avaliam apenas a rota de leitura sobre uma base de 100 registros.
+- **Latência.** Com 30 usuários, a média aumentou 58,33 ms e o p95 aumentou 84,45 ms. O p95 ficou 2,79 vezes maior.
+- **Vazão.** A vazão caiu 5,57% mesmo com mais usuários tentando acessar o endpoint. Nesta medição, a fila de solicitações e a disputa por recursos são hipóteses para investigar. Seria preciso medir o processamento de cada etapa para identificar o gargalo.
+- **Erros.** O k6 registrou zero erros nas 43.532 requisições dos dois experimentos.
+- **Limites da medição.** Houve uma rodada por nível de carga em uma única máquina Linux x86_64 com 20 CPUs lógicas (ver ambiente.json), compartilhada pelo servidor e pelo gerador de carga. Os resultados avaliam apenas a rota de leitura sobre uma base de 100 registros.
 
 ### Possíveis melhorias
 
