@@ -3,30 +3,70 @@ USING RUNNER: behave.runner:Runner
 Funcionalidade: Reservar um horário para um serviço
 
   Cenário: Confirmar e persistir um horário disponível
-    Dado que o serviço 1 está no catálogo ... passed in 0.003s
-    Quando solicito o serviço 1 para "2030-05-11T09:00:00-03:00" ... passed in 0.002s
+    Dado que o serviço 1 está no catálogo ... passed in 0.002s
+    Quando solicito o serviço 1 para "2030-05-11T09:00:00-03:00" ... passed in 0.004s
     Então a API confirma a reserva com HTTP 201 ... passed in 0.000s
-    E a reserva confirmada aparece na consulta de agendamentos ... passed in 0.002s
+    E a reserva confirmada aparece na consulta de agendamentos ... passed in 0.001s
 
   Cenário: Rejeitar uma data passada
     Dado que o serviço 1 está no catálogo ... passed in 0.001s
-    Quando solicito o serviço 1 para "2030-05-09T09:00:00-03:00" ... passed in 0.000s
+    Quando solicito o serviço 1 para "2030-05-09T09:00:00-03:00" ... passed in 0.001s
     Então a API rejeita com HTTP 400 e código "DATA_PASSADA" ... passed in 0.000s
     E a consulta mostra 0 agendamentos ... passed in 0.001s
 
   Cenário: Impedir uma sobreposição entre serviços
-    Dado que o serviço 2 está reservado para "2030-05-11T09:00:00-03:00" ... passed in 0.005s
-    Quando solicito o serviço 1 para "2030-05-11T09:45:00-03:00" ... passed in 0.004s
+    Dado que o serviço 2 está reservado para "2030-05-11T09:00:00-03:00" ... passed in 0.006s
+    Quando solicito o serviço 1 para "2030-05-11T09:45:00-03:00" ... passed in 0.002s
     Então a API rejeita com HTTP 409 e código "HORARIO_OCUPADO" ... passed in 0.000s
-    E a consulta mostra 1 agendamento ... passed in 0.003s
+    E a consulta mostra 1 agendamento ... passed in 0.001s
 
   Cenário: Aceitar um horário que começa quando o anterior termina
-    Dado que o serviço 2 está reservado para "2030-05-11T09:00:00-03:00" ... passed in 0.003s
-    Quando solicito o serviço 1 para "2030-05-11T10:00:00-03:00" ... passed in 0.002s
+    Dado que o serviço 2 está reservado para "2030-05-11T09:00:00-03:00" ... passed in 0.006s
+    Quando solicito o serviço 1 para "2030-05-11T10:00:00-03:00" ... passed in 0.006s
     Então a API confirma a reserva com HTTP 201 ... passed in 0.000s
     E a consulta mostra 2 agendamentos ... passed in 0.002s
 
-1 feature passed, 0 failed, 0 skipped
-4 scenarios passed, 0 failed, 0 skipped
-16 steps passed, 0 failed, 0 skipped
-Took 0min 0.027s
+Funcionalidade: Cancelar um agendamento
+
+  Cenário: Cancelar um agendamento ativo
+    Dado que o serviço 1 está reservado para "2030-05-11T09:00:00-03:00" ... passed in 0.006s
+    Quando cancelo o agendamento 1 ... passed in 0.006s
+    Então a API confirma o cancelamento com HTTP 200 ... passed in 0.000s
+    E o agendamento 1 está com status "cancelado" ... passed in 0.001s
+
+  Cenário: Rejeitar o cancelamento de um agendamento já cancelado
+    Dado que o serviço 1 está reservado para "2030-05-11T09:00:00-03:00" ... passed in 0.006s
+    E que o agendamento 1 foi cancelado ... passed in 0.006s
+    Quando cancelo o agendamento 1 ... passed in 0.002s
+    Então a API rejeita com HTTP 409 e código "AGENDAMENTO_JA_CANCELADO" ... passed in 0.000s
+
+  Cenário: Liberar o horário depois do cancelamento
+    Dado que o serviço 2 está reservado para "2030-05-11T09:00:00-03:00" ... passed in 0.006s
+    E que o agendamento 1 foi cancelado ... passed in 0.006s
+    Quando solicito o serviço 1 para "2030-05-11T09:30:00-03:00" ... passed in 0.006s
+    Então a API confirma a reserva com HTTP 201 ... passed in 0.000s
+    E a consulta mostra 2 agendamentos ... passed in 0.001s
+
+Funcionalidade: Consultar a disponibilidade de horários
+
+  Cenário: Remover da lista o horário reservado
+    Dado que o serviço 1 está reservado para "2030-05-11T09:00:00-03:00" ... passed in 0.006s
+    Quando consulto a disponibilidade do serviço 1 de "2030-05-11T09:00:00-03:00" até "2030-05-11T11:00:00-03:00" ... passed in 0.002s
+    Então a API responde com HTTP 200 e 3 horários livres ... passed in 0.000s
+    E o horário "2030-05-11T09:00:00-03:00" não está disponível ... passed in 0.000s
+
+  Cenário: Devolver à lista o horário de um agendamento cancelado
+    Dado que o serviço 1 está reservado para "2030-05-11T09:00:00-03:00" ... passed in 0.007s
+    E que o agendamento 1 foi cancelado ... passed in 0.006s
+    Quando consulto a disponibilidade do serviço 1 de "2030-05-11T09:00:00-03:00" até "2030-05-11T10:00:00-03:00" ... passed in 0.002s
+    Então a API responde com HTTP 200 e 2 horários livres ... passed in 0.000s
+    E o horário "2030-05-11T09:00:00-03:00" está disponível ... passed in 0.000s
+
+  Cenário: Rejeitar uma janela inválida
+    Quando consulto a disponibilidade do serviço 1 de "2030-05-11T11:00:00-03:00" até "2030-05-11T09:00:00-03:00" ... passed in 0.001s
+    Então a API rejeita com HTTP 400 e código "DATA_INVALIDA" ... passed in 0.000s
+
+3 features passed, 0 failed, 0 skipped
+10 scenarios passed, 0 failed, 0 skipped
+40 steps passed, 0 failed, 0 skipped
+Took 0min 0.104s

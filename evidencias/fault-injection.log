@@ -1,8 +1,24 @@
 $ python -m unittest -v tests.test_fault_injection
-test_falha_apos_insercao_antes_do_commit (tests.test_fault_injection.TesteInjecaoDeFalhas.test_falha_apos_insercao_antes_do_commit) ...   Falha observada no servidor: sqlite3.IntegrityError: falha simulada apos a insercao
+test_contencao_no_bloqueio_de_escrita (tests.test_fault_injection.TesteInjecaoDeFalhas.test_contencao_no_bloqueio_de_escrita) ...   Falha observada no servidor: sqlite3.OperationalError: database is locked
   HTTP 503 | PERSISTENCIA_INDISPONIVEL
   Banco após a falha: 1 registro original preservado.
   Nova tentativa após retirar a falha: HTTP 201 | 2 registros.
+ok
+test_falha_apos_insercao_antes_do_commit (tests.test_fault_injection.TesteInjecaoDeFalhas.test_falha_apos_insercao_antes_do_commit) ...   Falha observada no servidor: sqlite3.IntegrityError: falha simulada apos a insercao
+  HTTP 500 | ERRO_INTERNO
+  Banco após a falha: 1 registro original preservado.
+  Nova tentativa após retirar a falha: HTTP 201 | 2 registros.
+ok
+test_falha_de_acesso_ao_banco_na_disponibilidade (tests.test_fault_injection.TesteInjecaoDeFalhas.test_falha_de_acesso_ao_banco_na_disponibilidade) ...   Falha observada no servidor: sqlite3.OperationalError: falha simulada no acesso ao banco
+  HTTP 503 | PERSISTENCIA_INDISPONIVEL
+  Banco após a falha: 1 registro original preservado.
+  Consulta após retirar a falha: HTTP 200 | 7 horários livres.
+ok
+test_falha_na_atualizacao_do_status_do_cancelamento (tests.test_fault_injection.TesteInjecaoDeFalhas.test_falha_na_atualizacao_do_status_do_cancelamento) ...   Falha observada no servidor: sqlite3.IntegrityError: falha simulada na atualizacao do status
+  HTTP 500 | ERRO_INTERNO
+  Banco após a falha: 1 registro original preservado.
+  Horário original continua ocupado: nova reserva no mesmo horário -> HTTP 409.
+  Cancelamento refeito sem a falha: horário liberado, nova reserva HTTP 201.
 ok
 test_falha_na_consulta_de_disponibilidade (tests.test_fault_injection.TesteInjecaoDeFalhas.test_falha_na_consulta_de_disponibilidade) ...   Falha observada no servidor: sqlite3.OperationalError: falha simulada na consulta de disponibilidade
   HTTP 503 | PERSISTENCIA_INDISPONIVEL
@@ -11,6 +27,6 @@ test_falha_na_consulta_de_disponibilidade (tests.test_fault_injection.TesteInjec
 ok
 
 ----------------------------------------------------------------------
-Ran 2 tests in 0.066s
+Ran 5 tests in 0.258s
 
 OK
