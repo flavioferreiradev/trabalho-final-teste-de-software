@@ -18,6 +18,18 @@ class HorarioOcupado(Exception):
     pass
 
 
+class AgendamentoInexistente(Exception):
+    pass
+
+
+class AgendamentoJaCancelado(Exception):
+    pass
+
+
+def _iso(momento):
+    return momento.isoformat(timespec="microseconds")
+
+
 def conectar(caminho):
     conexao = sqlite3.connect(caminho, timeout=5)
     conexao.row_factory = sqlite3.Row
@@ -46,9 +58,17 @@ def inicializar(caminho):
                 servico_id INTEGER NOT NULL REFERENCES servicos(id),
                 inicio TEXT NOT NULL,
                 fim TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'ativo'
+                    CHECK (status IN ('ativo', 'cancelado')),
                 CHECK (inicio < fim)
             )
         """)
+        colunas = {linha["name"] for linha in conexao.execute("PRAGMA table_info(agendamentos)")}
+        if "status" not in colunas:
+            conexao.execute("""
+                ALTER TABLE agendamentos ADD COLUMN status TEXT NOT NULL DEFAULT 'ativo'
+                    CHECK (status IN ('ativo', 'cancelado'))
+            """)
         conexao.execute("""
             CREATE INDEX IF NOT EXISTS agendamentos_inicio
             ON agendamentos(inicio)
@@ -71,7 +91,7 @@ def listar_agendamentos(caminho):
 
 def existe_conflito(conexao, inicio, fim):
     return conexao.execute(
-        "SELECT 1 FROM agendamentos WHERE inicio < ? AND fim > ? LIMIT 1",
+        "SELECT 1 FROM agendamentos WHERE status = 'ativo' AND inicio < ? AND fim > ? LIMIT 1",
         (fim, inicio),
     ).fetchone() is not None
 
@@ -86,10 +106,8 @@ def reservar(caminho, *, cliente_nome, cliente_contato, servico_id, inicio):
         if servico is None:
             raise ServicoInexistente()
 
-        inicio_utc = inicio.isoformat(timespec="microseconds")
-        fim_utc = (inicio + timedelta(minutes=servico["duracao_min"])).isoformat(
-            timespec="microseconds"
-        )
+        inicio_utc = _iso(inicio)
+        fim_utc = _iso(inicio + timedelta(minutes=servico["duracao_min"]))
         if existe_conflito(conexao, inicio_utc, fim_utc):
             raise HorarioOcupado()
 
@@ -106,4 +124,55 @@ def reservar(caminho, *, cliente_nome, cliente_contato, servico_id, inicio):
             "servico_id": servico_id,
             "inicio": inicio_utc,
             "fim": fim_utc,
+            "status": "ativo",
         }
+
+
+def buscar_agendamento(caminho, agendamento_id):
+    with closing(conectar(caminho)) as conexao:
+        linha = conexao.execute(
+            "SELECT * FROM agendamentos WHERE id = ?", (agendamento_id,)
+        ).fetchone()
+        return dict(linha) if linha is not None else None
+
+
+def cancelar(caminho, agendamento_id):
+    with closing(conectar(caminho)) as conexao, conexao:
+        # Dois cancelamentos simultâneos precisam ser serializados (RN05).
+        conexao.execute("BEGIN IMMEDIATE")
+        linha = conexao.execute(
+            "SELECT * FROM agendamentos WHERE id = ?", (agendamento_id,)
+        ).fetchone()
+        if linha is None:
+            raise AgendamentoInexistente()
+        if linha["status"] == "cancelado":
+            raise AgendamentoJaCancelado()
+        conexao.execute(
+            "UPDATE agendamentos SET status = 'cancelado' WHERE id = ?", (agendamento_id,)
+        )
+        return {**dict(linha), "status": "cancelado"}
+
+
+def horarios_livres(caminho, *, servico_id, de, ate, agora):
+    """Horários livres em [de, ate], em passos iguais à duração do serviço."""
+    with closing(conectar(caminho)) as conexao:
+        servico = conexao.execute(
+            "SELECT duracao_min FROM servicos WHERE id = ?", (servico_id,)
+        ).fetchone()
+        if servico is None:
+            raise ServicoInexistente()
+
+        duracao = timedelta(minutes=servico["duracao_min"])
+        livres = []
+        inicio = de
+        while True:
+            try:
+                fim = inicio + duracao
+            except OverflowError:
+                break
+            if fim > ate:
+                break
+            if inicio >= agora and not existe_conflito(conexao, _iso(inicio), _iso(fim)):
+                livres.append({"inicio": _iso(inicio), "fim": _iso(fim)})
+            inicio = fim
+        return livres
