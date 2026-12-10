@@ -2,11 +2,11 @@
   "endpoint": "GET /appointments",
   "usuarios_virtuais": 30,
   "duracao_configurada": "60s",
-  "duracao_medida_s": 60.058152,
-  "requisicoes": 23869,
-  "media_ms": 75.42359332188184,
-  "p95_ms": 95.48119999999999,
-  "requisicoes_por_segundo": 397.4314760800499,
+  "duracao_medida_s": 60.071695893,
+  "requisicoes": 21153,
+  "media_ms": 85.0809575844086,
+  "p95_ms": 131.64024979999996,
+  "requisicoes_por_segundo": 352.12922967378563,
   "erros": 0,
   "taxa_de_erros_pct": 0
 }
