@@ -1,5 +1,7 @@
 # AgendaFácil
 
+> ### ▶️ [Assista ao vídeo demonstrativo](https://youtu.be/veBbd4_xr7Q)
+
 API REST de agendamento de serviços desenvolvida para o trabalho final de Teste de Software. O projeto usa Python 3.12, Flask, SQLite e Waitress. A avaliação inclui Behave para BDD, `unittest` para injeção de falhas e Grafana k6 para desempenho.
 
 ## Escopo e regras de negócio
