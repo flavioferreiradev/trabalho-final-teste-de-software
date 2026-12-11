@@ -29,3 +29,4 @@ Conferência dos requisitos do trabalho final de Teste de Software.
 ## Entregáveis finais
 
 - [x] Repositório Git com código, documentação, testes, scripts, resultados, evidências e instruções para reproduzir. [README](../README.md)
+- [x] Vídeo com apresentação do sistema, BDD, injeção de falhas, desempenho e conclusão, com a aplicação e os testes em execução. [YouTube](https://youtu.be/veBbd4_xr7Q) · [Arquivo](../video/AgendaFacil-demonstracao.mp4)

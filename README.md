@@ -101,3 +101,4 @@ Cada rodada dura 60 segundos com usuários simultâneos constantes. O runner sal
 | Evidências originais e métricas | [evidencias/](evidencias/) |
 | Análise e propostas de melhoria | [Relatório de testes](docs/relatorio.md) |
 | Conferência com os itens do enunciado | [Checklist de entrega](docs/checklist.md) |
+| Vídeo demonstrativo | [YouTube](https://youtu.be/veBbd4_xr7Q) · [arquivo](video/AgendaFacil-demonstracao.mp4) |
